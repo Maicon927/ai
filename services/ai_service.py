@@ -21,8 +21,6 @@ class AIService:
         )
 
     def _get_client(self, model_id: str) -> AsyncOpenAI:
-        if model_id == "gemini-4-neon":
-            return self.gemini_client
         return self.client
 
     @staticmethod

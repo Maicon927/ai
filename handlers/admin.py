@@ -57,12 +57,16 @@ async def cmd_models(
 ) -> None:
     if not is_admin(message.from_user.id, config):
         return
+    parts = (message.text or "").split(maxsplit=1)
+    query = parts[1].strip().lower() if len(parts) > 1 else ""
     try:
         resp = await ai_service.client.models.list()
         ids = sorted(m.id for m in resp.data)
-        preview = "\n".join(f"• <code>{mid}</code>" for mid in ids[:60])
+        if query:
+            ids = [mid for mid in ids if query in mid.lower()]
+        preview = "\n".join(f"• <code>{mid}</code>" for mid in ids[:60]) or "Ничего не найдено."
         await message.answer(
-            f"📋 <b>Доступные модели</b> (<code>{ai_service.client.base_url}</code>):\n\n{preview}",
+            f"📋 <b>Модели ({len(ids)})</b> (<code>{ai_service.client.base_url}</code>):\n\n{preview}",
             parse_mode="HTML",
         )
     except Exception as e:
