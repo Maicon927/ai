@@ -24,7 +24,7 @@ from config import (
     TARIFFS,
 )
 from database import Database
-from keyboards.inline import back_to_menu_kb, main_menu_kb, tariffs_kb
+from keyboards.inline import back_to_menu_kb, cancel_kb, main_menu_kb, tariffs_kb
 from moderation import is_prompt_safe
 from services.ai_service import AIService
 
@@ -285,7 +285,8 @@ async def cb_gen_image(
     await callback.message.answer(
         "🎨 <b>Генерация изображения</b>\n"
         f"Стоимость: <b>{IMAGE_COST_ENERGY} ⚡</b>\n\n"
-        "Опишите, что нужно нарисовать (или нажмите /start для отмены):",
+        "Опишите, что нужно нарисовать:",
+        reply_markup=cancel_kb("menu:main"),
         parse_mode="HTML",
     )
     await callback.answer()

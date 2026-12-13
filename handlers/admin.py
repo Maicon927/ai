@@ -8,7 +8,7 @@ from aiogram.types import CallbackQuery, Message
 
 from config import Config, TARIFFS
 from database import Database
-from keyboards.inline import admin_menu_kb
+from keyboards.inline import admin_menu_kb, cancel_kb
 
 logger = logging.getLogger(__name__)
 router = Router()
@@ -96,6 +96,22 @@ async def cb_toggle_maint(
     await callback.answer("Режим техработ переключён.")
 
 
+@router.callback_query(F.data == "admin:cancel")
+async def cb_admin_cancel(
+    callback: CallbackQuery, db: Database, config: Config, state: FSMContext
+) -> None:
+    if not is_admin(callback.from_user.id, config):
+        await callback.answer("Нет доступа.", show_alert=True)
+        return
+    await state.clear()
+    maint = await db.is_maintenance_mode()
+    text = await build_admin_text(db, config)
+    await callback.message.edit_text(
+        text, reply_markup=admin_menu_kb(maint), parse_mode="HTML"
+    )
+    await callback.answer("Действие отменено")
+
+
 @router.callback_query(F.data == "admin:grant")
 async def cb_admin_grant(
     callback: CallbackQuery, config: Config, state: FSMContext
@@ -111,6 +127,7 @@ async def cb_admin_grant(
         "• <code>user_id tariff_code</code> (например: <code>123456 med_7d</code>)\n"
         "• <code>user_id энергия</code> (например: <code>123456 500</code>)\n\n"
         f"Доступные тарифы: <code>{tariff_list}</code>",
+        reply_markup=cancel_kb("admin:cancel"),
         parse_mode="HTML",
     )
     await callback.answer()
@@ -161,6 +178,7 @@ async def cb_admin_ban(
     await state.set_state(AdminStates.waiting_ban)
     await callback.message.answer(
         "🔨 Отправьте <code>user_id</code> для переключения статуса бана:",
+        reply_markup=cancel_kb("admin:cancel"),
         parse_mode="HTML",
     )
     await callback.answer()
@@ -197,7 +215,10 @@ async def cb_admin_broadcast(
         await callback.answer("Нет доступа.", show_alert=True)
         return
     await state.set_state(AdminStates.waiting_broadcast)
-    await callback.message.answer("📢 Отправьте текст рассылки для всех пользователей:")
+    await callback.message.answer(
+        "📢 Отправьте текст рассылки для всех пользователей:",
+        reply_markup=cancel_kb("admin:cancel"),
+    )
     await callback.answer()
 
 

@@ -58,6 +58,14 @@ def back_to_menu_kb() -> InlineKeyboardMarkup:
     )
 
 
+def cancel_kb(callback_data: str = "menu:main") -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="❌ Отмена", callback_data=callback_data)]
+        ]
+    )
+
+
 def admin_menu_kb(maintenance_mode: bool) -> InlineKeyboardMarkup:
     maint_text = "🟢 Выкл техработы" if maintenance_mode else "🔴 Вкл техработы (Пауза API)"
     return InlineKeyboardMarkup(
