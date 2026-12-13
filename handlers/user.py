@@ -24,7 +24,7 @@ from config import (
     TARIFFS,
 )
 from database import Database
-from keyboards.inline import back_to_menu_kb, cancel_kb, main_menu_kb, tariffs_kb
+from keyboards.inline import back_to_menu_kb, cancel_kb, invoice_kb, main_menu_kb, tariffs_kb
 from moderation import is_prompt_safe
 from services.ai_service import AIService
 
@@ -201,8 +201,15 @@ async def cb_buy_tariff(callback: CallbackQuery) -> None:
         provider_token="",
         currency="XTR",
         prices=[LabeledPrice(label=plan.name, amount=plan.stars)],
+        reply_markup=invoice_kb(plan.stars),
     )
     await callback.answer()
+
+
+@router.callback_query(F.data == "invoice:cancel")
+async def cb_invoice_cancel(callback: CallbackQuery) -> None:
+    await callback.message.delete()
+    await callback.answer("Оплата отменена")
 
 
 @router.pre_checkout_query()

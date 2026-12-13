@@ -66,6 +66,15 @@ def cancel_kb(callback_data: str = "menu:main") -> InlineKeyboardMarkup:
     )
 
 
+def invoice_kb(stars: int) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text=f"Оплатить {stars} ⭐", pay=True)],
+            [InlineKeyboardButton(text="❌ Отмена", callback_data="invoice:cancel")],
+        ]
+    )
+
+
 def admin_menu_kb(maintenance_mode: bool) -> InlineKeyboardMarkup:
     maint_text = "🟢 Выкл техработы" if maintenance_mode else "🔴 Вкл техработы (Пауза API)"
     return InlineKeyboardMarkup(
