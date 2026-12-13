@@ -340,7 +340,7 @@ async def process_image_prompt(
             message.text
         )
     except Exception as e:
-        logger.error("Image generation error: %s", e)
+        logger.error("Image generation error: %s | body=%s", e, getattr(e, "body", None))
         await wait_msg.edit_text(
             "❌ Не удалось сгенерировать изображение (возможно, сработал фильтр безопасности или ошибка API). Энергия не списана."
         )
@@ -428,7 +428,7 @@ async def process_vision_message(
             await ai_service.generate_vision(image_b64, caption, history)
         )
     except Exception as e:
-        logger.error("Vision API error: %s", e)
+        logger.error("Vision API error: %s | body=%s", e, getattr(e, "body", None))
         await wait_msg.edit_text(
             "❌ Ошибка при обращении к модели или сработал фильтр безопасности. Энергия не списана."
         )
@@ -519,7 +519,7 @@ async def process_text_message(
             )
         )
     except Exception as e:
-        logger.error("Chat API error: %s", e)
+        logger.error("Chat API error: %s | body=%s", e, getattr(e, "body", None))
         await wait_msg.edit_text(
             "❌ Ошибка при обращении к API или запрос отклонён цензурой модели. Энергия не списана."
         )
