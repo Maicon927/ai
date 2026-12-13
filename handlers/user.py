@@ -519,7 +519,14 @@ async def process_text_message(
             )
         )
     except Exception as e:
-        logger.error("Chat API error: %s | body=%s", e, getattr(e, "body", None))
+        logger.error(
+            "Chat API error (model=%s, api_model=%s, base_url=%s): %s | body=%s",
+            model_id,
+            MODELS[model_id].api_model,
+            ai_service.client.base_url,
+            e,
+            getattr(e, "body", None),
+        )
         await wait_msg.edit_text(
             "❌ Ошибка при обращении к API или запрос отклонён цензурой модели. Энергия не списана."
         )

@@ -9,6 +9,7 @@ from aiogram.types import CallbackQuery, Message
 from config import Config, TARIFFS
 from database import Database
 from keyboards.inline import admin_menu_kb, cancel_kb
+from services.ai_service import AIService
 
 logger = logging.getLogger(__name__)
 router = Router()
@@ -48,6 +49,24 @@ async def build_admin_text(db: Database, config: Config) -> str:
         f"• Топ-3 за сегодня:\n{top_lines}\n\n"
         f"⚙️ Техработы: <b>{maint_str}</b>"
     )
+
+
+@router.message(Command("models"))
+async def cmd_models(
+    message: Message, ai_service: AIService, config: Config
+) -> None:
+    if not is_admin(message.from_user.id, config):
+        return
+    try:
+        resp = await ai_service.client.models.list()
+        ids = sorted(m.id for m in resp.data)
+        preview = "\n".join(f"• <code>{mid}</code>" for mid in ids[:60])
+        await message.answer(
+            f"📋 <b>Доступные модели</b> (<code>{ai_service.client.base_url}</code>):\n\n{preview}",
+            parse_mode="HTML",
+        )
+    except Exception as e:
+        await message.answer(f"❌ Не удалось получить список моделей: <code>{e}</code>", parse_mode="HTML")
 
 
 @router.message(Command("admin"))
