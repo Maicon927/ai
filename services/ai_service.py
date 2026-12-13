@@ -12,8 +12,18 @@ from config import (
 
 
 class AIService:
-    def __init__(self, api_key: str, base_url: str) -> None:
+    def __init__(
+        self, api_key: str, base_url: str, gemini_base_url: str | None = None
+    ) -> None:
         self.client = AsyncOpenAI(api_key=api_key, base_url=base_url)
+        self.gemini_client = AsyncOpenAI(
+            api_key=api_key, base_url=gemini_base_url or base_url
+        )
+
+    def _get_client(self, model_id: str) -> AsyncOpenAI:
+        if model_id == "gemini-4-neon":
+            return self.gemini_client
+        return self.client
 
     @staticmethod
     def calculate_cost(
@@ -45,7 +55,7 @@ class AIService:
         if max_tokens is not None:
             kwargs["max_tokens"] = max_tokens
 
-        response = await self.client.chat.completions.create(**kwargs)
+        response = await self._get_client(model_id).chat.completions.create(**kwargs)
         reply_text = response.choices[0].message.content or ""
 
         usage = response.usage
@@ -78,7 +88,7 @@ class AIService:
             }
         )
 
-        response = await self.client.chat.completions.create(
+        response = await self._get_client(model_id).chat.completions.create(
             model=MODELS[model_id].api_model,
             messages=messages,
         )

@@ -36,7 +36,11 @@ async def main() -> None:
     db = Database(config.db_path)
     await db.init()
 
-    ai_service = AIService(api_key=config.api_key, base_url=config.api_base_url)
+    ai_service = AIService(
+        api_key=config.api_key,
+        base_url=config.api_base_url,
+        gemini_base_url=config.gemini_base_url,
+    )
 
     bot = Bot(token=config.bot_token)
     dp = Dispatcher(storage=MemoryStorage())

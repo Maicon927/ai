@@ -47,7 +47,7 @@ MODELS: dict[str, ModelConfig] = {
     ),
     "gemini-4-neon": ModelConfig(
         model_id="gemini-4-neon",
-        api_model=os.getenv("MODEL_SMART", "google/gemini-2.5-pro").strip(),
+        api_model=os.getenv("MODEL_SMART", "gemini-2.5-flash").strip(),
         display_name="🧠 Умный (Gemini 4 Neon)",
         input_price_rub_per_1m=450.0,
         output_price_rub_per_1m=2250.0,
@@ -78,6 +78,7 @@ class Config:
     bot_token: str
     api_key: str
     api_base_url: str
+    gemini_base_url: str
     admin_id: int
     initial_deposit: float
     db_path: str = "bot_database.db"
@@ -87,6 +88,9 @@ def load_config() -> Config:
     bot_token = os.getenv("BOT_TOKEN", "").strip()
     api_key = os.getenv("API_KEY", "").strip()
     api_base_url = os.getenv("API_BASE_URL", "https://api.proxyapi.ru/openai/v1").strip()
+    gemini_base_url = os.getenv(
+        "GEMINI_BASE_URL", "https://api.proxyapi.ru/google/v1beta/openai/"
+    ).strip()
     admin_id_raw = os.getenv("ADMIN_ID", "0").strip()
     initial_deposit_raw = os.getenv("INITIAL_DEPOSIT", "300.0").strip()
 
@@ -99,6 +103,7 @@ def load_config() -> Config:
         bot_token=bot_token,
         api_key=api_key,
         api_base_url=api_base_url,
+        gemini_base_url=gemini_base_url,
         admin_id=int(admin_id_raw),
         initial_deposit=float(initial_deposit_raw),
     )
