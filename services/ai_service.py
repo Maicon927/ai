@@ -37,8 +37,9 @@ class AIService:
         messages.extend(history)
         messages.append({"role": "user", "content": user_text})
 
+        api_model = MODELS[model_id].api_model
         kwargs: dict[str, Any] = {
-            "model": model_id,
+            "model": api_model,
             "messages": messages,
         }
         if max_tokens is not None:
@@ -78,7 +79,7 @@ class AIService:
         )
 
         response = await self.client.chat.completions.create(
-            model=model_id,
+            model=MODELS[model_id].api_model,
             messages=messages,
         )
         reply_text = response.choices[0].message.content or ""

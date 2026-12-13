@@ -29,6 +29,7 @@ TARIFFS: dict[str, TariffPlan] = {
 @dataclass(frozen=True)
 class ModelConfig:
     model_id: str
+    api_model: str
     display_name: str
     input_price_rub_per_1m: float
     output_price_rub_per_1m: float
@@ -38,6 +39,7 @@ class ModelConfig:
 MODELS: dict[str, ModelConfig] = {
     "gpt-6-luna": ModelConfig(
         model_id="gpt-6-luna",
+        api_model=os.getenv("MODEL_BASIC", "openai/gpt-4o-mini").strip(),
         display_name="⚡ Обычный (GPT-6 Luna)",
         input_price_rub_per_1m=30.0,
         output_price_rub_per_1m=150.0,
@@ -45,6 +47,7 @@ MODELS: dict[str, ModelConfig] = {
     ),
     "gemini-4-neon": ModelConfig(
         model_id="gemini-4-neon",
+        api_model=os.getenv("MODEL_SMART", "google/gemini-2.5-pro").strip(),
         display_name="🧠 Умный (Gemini 4 Neon)",
         input_price_rub_per_1m=450.0,
         output_price_rub_per_1m=2250.0,
@@ -52,7 +55,7 @@ MODELS: dict[str, ModelConfig] = {
     ),
 }
 
-IMAGE_MODEL_ID = "flux-schnell"
+IMAGE_MODEL_ID = os.getenv("MODEL_IMAGE", "openai/dall-e-3").strip()
 IMAGE_COST_RUB = 3.0
 IMAGE_COST_ENERGY = 300
 
