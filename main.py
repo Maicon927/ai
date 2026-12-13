@@ -18,7 +18,6 @@ async def start_healthcheck_server(port: int) -> web.AppRunner:
 
     app = web.Application()
     app.router.add_get("/", health)
-    app.router.add_head("/", health)
     runner = web.AppRunner(app)
     await runner.setup()
     site = web.TCPSite(runner, "0.0.0.0", port)
