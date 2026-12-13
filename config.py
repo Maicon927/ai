@@ -47,7 +47,7 @@ MODELS: dict[str, ModelConfig] = {
     ),
     "gemini-4-neon": ModelConfig(
         model_id="gemini-4-neon",
-        api_model=os.getenv("MODEL_SMART", "google/gemini-3.8-flash").strip(),
+        api_model=os.getenv("MODEL_SMART", "google/gemini-4-neon").strip(),
         display_name="🧠 Умный (Gemini 4 Neon)",
         input_price_rub_per_1m=450.0,
         output_price_rub_per_1m=2250.0,
